@@ -27,4 +27,3 @@ class FSout
 };
 
 #endif
-

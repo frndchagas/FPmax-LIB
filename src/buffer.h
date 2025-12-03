@@ -1,5 +1,5 @@
 /*
-   Author:  Jianfei Zhu  
+   Author:  Jianfei Zhu
             Concordia University
    Date:    Sep. 26, 2003
 
@@ -34,26 +34,21 @@ THE POSSIBILITY OF SUCH DAMAGE.
 
 #ifndef BUFFERCLASS
 #define BUFFERCLASS
-#define L2BITS	        0x3   // L2BITS: the two least sig. bits
+#define L2BITS	        0x3
+#define MULTOF		8
 
-#define MULTOF		8		// MULTOF: addresses should start at numbers which are divisible by MULTOF 
-
-class memory{   
+class memory{
 private:
-	int BUFPOS;				//default: 40   number of tries to fetch memory from the OS
-	long BUFS_BIG;			//default: 6291456 buffer size
-	long BUFS_SMALL;		//default: 2097152 buffer size 
-	int BUFSBSWITCH; 		//default:2 switch from small to big */
-//	char *buffer[BUFPOS];
+	int BUFPOS;
+	long BUFS_BIG;
+	long BUFS_SMALL;
+	int BUFSBSWITCH;
 	char **buffer;
-	int bufcount;               /* marks current buffer position */
-//	char *start[BUFPOS];        /* pt to the next free position */
-	char **start;        /* pt to the next free position */
-//	unsigned int rest[BUFPOS];        /* number of free positions */
-	unsigned int *rest;        /* number of free positions */
-//	unsigned int restsize[BUFPOS];    /* max. size of buffer */
-	unsigned int *restsize;    /* max. size of buffer */
-	char *markbuf;              /* mark for freebuf */
+	int bufcount;
+	char **start;
+	unsigned int *rest;
+	unsigned int *restsize;
+	char *markbuf;
 	int markcount;
 	unsigned int markrest;
 private:
@@ -62,13 +57,11 @@ private:
 public:
 	memory();
 	memory(int bufpos, long bufs_small, long bufs_big, int bufsbswitch);
-	~memory();		
-	void freebuf(unsigned int MR, int MC, char* MB);   //clear the buffer above the mark 
+	~memory();
+	void freebuf(unsigned int MR, int MC, char* MB);
 	char * newbuf(unsigned int num,unsigned int size);
-//	void bufmark();
 	char* bufmark(unsigned int*, int*);
 	void buffree();
 	bool half(){return BUFPOS/(BUFPOS-bufcount) > 2;}
 };
 #endif
-

@@ -1,5 +1,5 @@
 /*
-   Author:  Jianfei Zhu  
+   Author:  Jianfei Zhu
             Concordia University
    Date:    Sep. 26, 2003
 
@@ -81,18 +81,14 @@ Fnode* Fnode::append(FI_tree* fptree, Fnode* sib, int itemno, int counts)
 
 	child = (Fnode*)fpmax_inst->fp_buf->newbuf(1, sizeof(Fnode));
 	child->init(this, itemno, counts);
-	
+
 	if(this->leftchild==NULL)this->leftchild=child;
 	else
 		sib->rightsibling = child;
 
-//	if(fptree->head[fptree->order[itemno]]==NULL)
-//		fptree->head[fptree->order[itemno]]=child; 
-//	else{
-		child->next = fptree->head[fptree->order[itemno]]->next;
-		fptree->head[fptree->order[itemno]]->next = child;
-//	}
-	
+	child->next = fptree->head[fptree->order[itemno]]->next;
+	fptree->head[fptree->order[itemno]]->next = child;
+
 	return child;
 }
 
@@ -122,7 +118,7 @@ Mnode* Mnode::append(MFI_tree* LMFI, Mnode* sib, int itemno, int Level)
 		sib->rightsibling = child;
 
 	if(LMFI->head[LMFI->order[itemno]]==NULL)
-		LMFI->head[LMFI->order[itemno]]=child; 
+		LMFI->head[LMFI->order[itemno]]=child;
 	else{
 		child->next = LMFI->head[LMFI->order[itemno]];
 		LMFI->head[LMFI->order[itemno]] = child;
@@ -157,11 +153,10 @@ Cnode* Cnode::append(CFI_tree* LCFI, Cnode* sib, int itemno, int Level, int Coun
 		sib->rightsibling = child;
 
 	if(LCFI->head[LCFI->order[itemno]]==NULL)
-		LCFI->head[LCFI->order[itemno]]=child; 
+		LCFI->head[LCFI->order[itemno]]=child;
 	else{
 		child->next = LCFI->head[LCFI->order[itemno]];
 		LCFI->head[LCFI->order[itemno]] = child;
 	}
 	return child;
 }
-

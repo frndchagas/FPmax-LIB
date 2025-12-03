@@ -1,5 +1,5 @@
 /*
-   Author:  Jianfei Zhu  
+   Author:  Jianfei Zhu
             Concordia University
    Date:    Sep. 9, 2004
 
@@ -62,7 +62,6 @@ int partition(int* array, int* temp, int l, int r, int pivot)
 	return l;
 }
 
-//Bug! Dec. 4, 2003
 void inssort(int* array, int* temp, int i, int j)
 {
 	for (int k=i+1; k<=j; k++)
@@ -116,7 +115,7 @@ void update_cfi_trees(int treeno, int Count)
 
 stack::stack(int length, bool close)
 {
-	top= 0; 
+	top= 0;
 	FS = new int[length];
 	if(close)
 		counts = new int[length];
@@ -133,13 +132,13 @@ void stack::insert(FI_tree* fptree)
 {
 	for(Fnode* node=fptree->Root->leftchild; node!=NULL; node=node->leftchild)
 	{
-		FS[top]=node->itemname; 
+		FS[top]=node->itemname;
 		top++;
 	}
 }
 
 void CFI_tree::init(memory* close_buf, FI_tree* fp_tree, CFI_tree* old_LClose, Cnode* node, int Posi)
-{	
+{
 	int i;
 
 	CloseNo=0;
@@ -154,7 +153,7 @@ void CFI_tree::init(memory* close_buf, FI_tree* fp_tree, CFI_tree* old_LClose, C
 	head = (Cnode**)Close_buf->newbuf(itemno, sizeof(Cnode*));
 	for(i=0; i<itemno; i++)
 		head[i] = NULL;
-	if(old_LClose && node)		
+	if(old_LClose && node)
 	{
 		int has, current;
 		bool* origin;
@@ -168,9 +167,9 @@ void CFI_tree::init(memory* close_buf, FI_tree* fp_tree, CFI_tree* old_LClose, C
 		assert(origin!=NULL);
 
 		for(i=0; i<current; i++) origin[i]=false;
-		
+
 		for(link=node; link!=NULL; link=link->next)
-		{	
+		{
 			has=0;
 			for(parent=link->par; parent->itemname!=-1; parent=parent->par)
 				if(order[parent->itemname]!=-1)
@@ -235,11 +234,11 @@ void CFI_tree::insert(bool* origin, int Count, int has)
 			if(temp == NULL)break;
 			for(; temp->rightsibling!=NULL; temp=temp->rightsibling)
 				if(temp->itemname==table[i])break;
-			if(temp->itemname==table[i])	    
+				if(temp->itemname==table[i])
 			{
 				if(temp->count <Count)temp->count = Count;
-				root=temp; 
-			}else break;          //temp->rightsibling == NULL
+				root=temp;
+        }else break;
 		}
 		i++;
 	}
@@ -256,7 +255,7 @@ void CFI_tree::insert(bool* origin, int Count, int has)
 		}
 }
 
-void CFI_tree::insert(int* mfi, int start, int end, int Count)  //compact info
+void CFI_tree::insert(int* mfi, int start, int end, int Count)
 {
 	int i, j=1, k=0;
 	Cnode* root=Root, *temp=NULL;
@@ -265,8 +264,7 @@ void CFI_tree::insert(int* mfi, int start, int end, int Count)  //compact info
 
 	if(start==end || start+1==end)
 		return;
-//Modified on Feb. 10, 2004
-	
+
 	i = start+1;
 
 	while(i<end)
@@ -276,15 +274,14 @@ void CFI_tree::insert(int* mfi, int start, int end, int Count)  //compact info
 		if(temp == NULL)break;
 		for(; temp->rightsibling!=NULL; temp=temp->rightsibling)
 			if(temp->itemname==mfi[i])break;
-		if(temp->itemname==mfi[i])		    //temp->rightsibling == NULL
+        if(temp->itemname==mfi[i])
 		{
 			if(temp->count <Count)temp->count = Count;
-			root=temp; 
+			root=temp;
 		}else break;
 		i++;
 	}
 
-//Modified on Feb. 10, 2004
 	if(i!=end)
 		for(j=i; j<end; j++)
 		{
@@ -292,12 +289,10 @@ void CFI_tree::insert(int* mfi, int start, int end, int Count)  //compact info
 			k++;
 		}
 }
-//Patch  Dec. 4
-
 void CFI_tree::order_FS(int* FS, int start, int end)
-{     
+{
         int i;
-                
+
 	for(i = start; i<end; i++)
 		if(order[FS[i]]>order[FS[i+1]])break;
 	if(i==end)return;
@@ -310,10 +305,10 @@ void CFI_tree::order_FS(int* FS, int start, int end)
 bool CFI_tree::generate_close(int new_item_no, int Count, FSout* fout)
 {
 	int i, whole, temp = Count;
-	
+
 	if(fpmax_inst->list->top>1)
 		temp=fpmax_inst->list->counts[fpmax_inst->list->top-2];
-	
+
 	whole = fpmax_inst->list->top+new_item_no;
 	for(i=fpmax_inst->list->top; i<whole && fpmax_inst->list->counts[i]==Count; i++);
 	fpmax_inst->list->top = i;
@@ -322,12 +317,10 @@ bool CFI_tree::generate_close(int new_item_no, int Count, FSout* fout)
 	if(fout)
 		fout->printSet(i, fpmax_inst->list->FS, Count);
 
-//	insert(fpmax_inst->list->FS, posi+1, i, Count);
-//	update_cfi_trees(posi+1, Count);
-	update_cfi_trees(posi+2, Count);  //Modified on Oct. 10, 2003
+	update_cfi_trees(posi+2, Count);
 
 	if(i==whole && temp == Count)
-		return true;	
+		return true;
 
 	while(i<whole)
 	{
@@ -335,16 +328,13 @@ bool CFI_tree::generate_close(int new_item_no, int Count, FSout* fout)
 		for(; i<whole && fpmax_inst->list->counts[i]==Count; i++);
 		fpmax_inst->list->top = i;
 
-//Patch Dec. 4
 		order_FS(fpmax_inst->list->FS, posi+2, i-1);
 		if(!is_subset(Count))
 		{
 			fpmax_inst->ITlen[i-1]++;
 			if(fout)
 				fout->printSet(i, fpmax_inst->list->FS, Count);
-//			insert(fpmax_inst->list->FS, posi+1, i, Count);
-//			update_cfi_trees(posi+1, Count);
-			update_cfi_trees(posi+2, Count);   //Modified on Oct. 10, 2003
+			update_cfi_trees(posi+2, Count);
 		}else{
 		}
 	}
@@ -353,7 +343,7 @@ bool CFI_tree::generate_close(int new_item_no, int Count, FSout* fout)
 }
 
 void MFI_tree::init(memory* max_buf, FI_tree* fp_tree, MFI_tree* old_LMFI, Mnode* node, int Posi)
-{	
+{
 	int i;
 
 	MFSNo=0;
@@ -383,9 +373,9 @@ void MFI_tree::init(memory* max_buf, FI_tree* fp_tree, MFI_tree* old_LMFI, Mnode
 		assert(origin!=NULL);
 
 		for(i=0; i<current; i++) origin[i]=false;
-		
+
 		for(link=node; link!=NULL; link=link->next)
-		{	
+		{
 			has=0;
 			for(parent=link->par; parent->itemname!=-1; parent=parent->par)
 				if(order[parent->itemname]!=-1)
@@ -431,7 +421,7 @@ bool MFI_tree::is_subset()
 void MFI_tree::insert(bool* origin, int has)
 {
 	int i=1, j=1, k=0;
-	
+
 	if(posi==-1)MFSNo++;
 
 	Mnode* root=Root;
@@ -447,9 +437,8 @@ void MFI_tree::insert(bool* origin, int has)
 			if(temp == NULL)break;
 			for(; temp->rightsibling!=NULL; temp=temp->rightsibling)
 				if(temp->itemname==table[i])break;
-			if(temp->itemname==table[i])root=temp;    //temp->rightsibling == NULL
+			if(temp->itemname==table[i])root=temp;
 			else break;
-//			if(k==has)return;
 		}
 		i++;
 	}
@@ -465,14 +454,13 @@ void MFI_tree::insert(bool* origin, int has)
 		}
 }
 
-void MFI_tree::insert(int* mfi, int start, int end)  //compact info
+void MFI_tree::insert(int* mfi, int start, int end)
 {
 	int i, j=1, k=0;
 	Mnode* root=Root, *temp=NULL;
 
 	if(posi==-1)MFSNo++;
 
-//Modified on Feb. 10, 2004
 	if(start==end) return;
 
 	i = start+1;
@@ -483,14 +471,13 @@ void MFI_tree::insert(int* mfi, int start, int end)  //compact info
 		if(temp == NULL)break;
 		for(; temp->rightsibling!=NULL; temp=temp->rightsibling)
 			if(temp->itemname==mfi[i])break;
-		if(temp->itemname==mfi[i])root=temp;    //temp->rightsibling == NULL
+		if(temp->itemname==mfi[i])root=temp;
 		else break;
 		i++;
 	}
 
-//Modified on Feb. 10, 2004
 	if(i!=end)
-	{ 
+	{
 		for(j=i; j<end; j++)
 		{
 			root=root->append(this, temp, mfi[j], k);
@@ -505,7 +492,6 @@ void FI_tree::init(int old_itemno, int new_itemno)
 
 	Root = (Fnode*)fpmax_inst->fp_buf->newbuf(1, sizeof(Fnode));
 	Root->init(NULL, -1, 0);
-//	Root = new Fnode(-1, 0, NULL);
 	if(old_itemno!=-1)
 	{
 		order = (int*)fpmax_inst->fp_buf->newbuf(fpmax_inst->ITEM_NO, sizeof(int));
@@ -548,8 +534,8 @@ void FI_tree::scan1_DB(Data* fdat)
 	Transaction *Tran;
 
 	while((Tran = fdat->getNextTransaction()))
-	{	
-		for(int i=0; i<Tran->length; i++) 
+	{
+		for(int i=0; i<Tran->length; i++)
 		{
 			if(Tran->t[i]>=fpmax_inst->ITEM_NO)
 			{
@@ -568,17 +554,11 @@ void FI_tree::scan1_DB(Data* fdat)
 			counts[Tran->t[i]]++;
 		}
 		fpmax_inst->TRANSACTION_NO++;
-		
+
 		delete Tran;
 	}
 
 	fpmax_inst->ITEM_NO = net_itemno+1;
-
-//	cout << "The dataset contains " << fpmax_inst->TRANSACTION_NO << " transactions and "
-//       << "the largest item is " << net_itemno << endl;
-
-//	fpmax_inst->THRESHOLD = ceil (fpmax_inst->TRANSACTION_NO/100000.0 * fpmax_inst->THRESHOLD);
-//	cout << "The minimum support is "<<fpmax_inst->THRESHOLD<<endl;
 
 	order = (int*)fpmax_inst->fp_buf->newbuf(fpmax_inst->ITEM_NO, sizeof(int));
 	table = (int*)fpmax_inst->fp_buf->newbuf(fpmax_inst->ITEM_NO, sizeof(int));
@@ -591,19 +571,16 @@ void FI_tree::scan1_DB(Data* fdat)
 	}
 
 	sort(count, table, 0, fpmax_inst->ITEM_NO-1);
-	
+
 	for (i =0; i<fpmax_inst->ITEM_NO&&count[i] >= fpmax_inst->THRESHOLD; i++);
-	
+
 	itemno = i;
 
 	for (j=0; j<itemno; j++)
 	{
-		count[j]=counts[table[j]];  
+		count[j]=counts[table[j]];
 		order[table[j]]=j;
 	}
-
-//	for(int k=0; k<fpmax_inst->ITEM_NO; k++)cout<<order[k]<<"  "; cout<<endl;
-//	for( k=0; k<itemno; k++)cout<<table[k]<<"  "; cout<<endl;
 
 	head = (Fnode**)fpmax_inst->fp_buf->newbuf(itemno, sizeof(Fnode*));
 
@@ -618,13 +595,12 @@ void FI_tree::scan1_DB(Data* fdat)
 		}
 	}else array = NULL;
 
-// The following is for the case when fpmax_inst->ITEM_NO is very big and fptree->itemno is very small
 	fpmax_inst->order_item = new int[itemno];
 	fpmax_inst->item_order = new int[fpmax_inst->ITEM_NO];
 	for(i=0; i<itemno; i++)
 	{
 		head[i] = (Fnode*)fpmax_inst->fp_buf->newbuf(1, sizeof(Fnode));
-		head[i]->init(NULL, i, count[i]);		
+		head[i]->init(NULL, i, count[i]);
 
 		fpmax_inst->order_item[i]=table[i];
 		table[i]=i;
@@ -640,7 +616,7 @@ void FI_tree::scan1_DB(Data* fdat)
 
 	delete []counts;
 }
-	
+
 void FI_tree::insert(int* compact, int counts, int current)
 {
 	Fnode* child = Root;
@@ -662,7 +638,7 @@ void FI_tree::insert(int* compact, int counts, int current)
 		i++;
 	}
 	while(i<current)
-	{   
+	{
 		child = child->append(this, temp1, table[compact[i]], counts);
 		fpmax_inst->bran[i]++;
 		i++;
@@ -682,12 +658,10 @@ void FI_tree::cal_level_25()
 		total_50 +=fpmax_inst->bran[i];
 	for(i=0; i<this->itemno && fpmax_inst->bran[i]!=0; i++)
 	{
-//		cout<<i<<" " <<fpmax_inst->bran[i]<<endl;
 		total_bran+=fpmax_inst->bran[i];
 		fpmax_inst->bran[i]=0;
 	}
 	level_25 = (double)total_25/total_bran*100;
-//	cout<<"First 25% levels: "<<(double)total_25/total_bran*100<<"%  "<<"50% levels: "<<(double)total_50/total_bran*100<<"%"<<endl;
 }
 
 void FI_tree::fill_count(int* origin, int support)
@@ -724,13 +698,11 @@ void FI_tree::scan2_DB(Data *fdat)
 	{
 		Transaction *Tran = fdat->getNextTransaction();
 		has=0;
-		for(int j=0; j<Tran->length; j++) 
+		for(int j=0; j<Tran->length; j++)
 		{
 			if(fpmax_inst->item_order[Tran->t[j]]!=-1)
 			{
 				has++;
-//				if(origin[fpmax_inst->item_order[Tran->t[j]]]!=-1)
-//					has--;         // in transaction, items are not supposed to appear more than twice
 				origin[fpmax_inst->item_order[Tran->t[j]]] = fpmax_inst->item_order[Tran->t[j]];
 			}
 		}
@@ -765,7 +737,7 @@ void FI_tree::scan1_DB(FI_tree* old_tree)
 	{
 		order[table[i]]=i;
 		head[i] = (Fnode*)fpmax_inst->fp_buf->newbuf(1, sizeof(Fnode));
-		head[i]->init(NULL, table[i], count[i]);		
+		head[i]->init(NULL, table[i], count[i]);
 	}
 
 	if(itemno > SUDDEN+5 && old_tree->level_25 > SWITCH)
@@ -786,7 +758,7 @@ void FI_tree::scan2_DB(FI_tree* old_tree, Fnode* node)
 	int* origin;
 	Fnode* link, *parent;
 	int* old_order;
-	
+
 	old_order = old_tree->order;
 	current = old_order[node->itemname];
 
@@ -794,9 +766,9 @@ void FI_tree::scan2_DB(FI_tree* old_tree, Fnode* node)
 	assert(origin!=NULL);
 
 	for(i=0; i<current; i++) origin[i]=-1;
-	
+
 	for(link=node->next; link!=NULL; link=link->next)
-	{	
+	{
 		has=0;
 		for(parent=link->par; parent->itemname!=-1; parent=parent->par)
 			if(order[parent->itemname]!=-1)
@@ -822,7 +794,7 @@ void FI_tree::powerset(int*prefix, int prefixlen, int* items, int current, int i
 	if(current==itlen)
 	{
 		if(prefixlen!=0)
-		{	
+		{
 			fpmax_inst->ITlen[fpmax_inst->list->top+prefixlen-1]++;
 			if(fout)
 			{
@@ -837,7 +809,7 @@ void FI_tree::powerset(int*prefix, int prefixlen, int* items, int current, int i
 		prefix[prefixlen++]=items[current++];
 		powerset(prefix, prefixlen, items, current, itlen, fout);
 	}
-}	
+}
 
 void FI_tree::generate_all(int new_item_no, FSout* fout)const
 {
@@ -862,9 +834,8 @@ bool FI_tree::Single_path(bool close)const
 }
 
 memory* FI_tree::allocate_buf(int sequence, int iteration, int i)
-				//	power2[i] is the smallest block size for memory
 {
-	memory* buf;				
+	memory* buf;
 	int blocks=60;
 	int j=0;
 	if(itemno<=100)j=sequence/10;
@@ -872,31 +843,31 @@ memory* FI_tree::allocate_buf(int sequence, int iteration, int i)
 	if(itemno>500)j = sequence/100;
 
 	switch(iteration){
-	case -1:	
+	case -1:
 		if(j<=4)
 			buf=new memory(blocks, power2[i+j], power2[i+j+1], 2);
 		else
 			buf=new memory(blocks, power2[i+5], power2[i+6], 2);
 		break;
-	case 0:	
+	case 0:
 		if(j<=3)
 			buf=new memory(blocks, power2[i+j], power2[i+j+1], 2);
 		else
 			buf=new memory(blocks, power2[i+4], power2[i+5], 2);
 		break;
-	case 1:	
+	case 1:
 		if(j<=2)
 			buf=new memory(blocks, power2[i+j], power2[i+j+1], 2);
 		else
 			buf=new memory(blocks, power2[i+3], power2[i+4], 2);
 		break;
-	case 2:	
+	case 2:
 		if(j<=1)
 			buf=new memory(blocks, power2[i+j], power2[i+j+1], 2);
 		else
 			buf=new memory(blocks, power2[i+2], power2[i+3], 2);
 		break;
-	case 3:	
+	case 3:
 		if(j<=0)
 			buf=new memory(blocks, power2[i+j], power2[i+j+1], 2);
 		else
@@ -951,31 +922,30 @@ int FI_tree::conditional_pattern_base(int itemname, bool close)const
 
 int FI_tree::FP_growth(FSout* fout)
 {
-	int /*i,*/ sequence, /*current,*/ new_item_no, listlen;
-	int MC=0;			//markcount for memory
-	unsigned int MR=0;	//markrest for memory
-	char* MB;			//markbuf for memory
+	int sequence, new_item_no, listlen;
+	int MC=0;
+	unsigned int MR=0;
+	char* MB;
 
 	Fnode* Current;
 
 	for(sequence=itemno-1; sequence>=0; sequence--)
 	{
 		Current=head[sequence];
-		//current=head[sequence]->itemname;
 		fpmax_inst->list->FS[fpmax_inst->list->top++]=head[sequence]->itemname;
 		listlen = fpmax_inst->list->top;
 
 		fpmax_inst->ITlen[fpmax_inst->list->top-1]++;
 		if(fout)
 			fout->printSet(fpmax_inst->list->top, fpmax_inst->list->FS, this->head[sequence]->count);
-		
+
 		if(array && sequence>SUDDEN+1)
-			new_item_no=conditional_pattern_base(Current->itemname);  //new_item_no is the number of elements in new header table.
+			new_item_no=conditional_pattern_base(Current->itemname);
 		else if(sequence !=0)
-			new_item_no=conditional_pattern_base(Current);  //new_item_no is the number of elements in new header table.
+			new_item_no=conditional_pattern_base(Current);
 		else
 			new_item_no = 0;
-		
+
 		if(new_item_no==0 || new_item_no == 1)
 		{
 			if(new_item_no==1)
@@ -998,19 +968,17 @@ int FI_tree::FP_growth(FSout* fout)
 		fptree->scan1_DB(this);
 		fptree->scan2_DB(this, Current);
 
-		fpmax_inst->list->top=listlen;							
+		fpmax_inst->list->top=listlen;
 		if(fptree->Single_path())
 		{
-                               /* patch   Oct. 9, 2003*/
-                        Fnode* node;
-                        for(node=fptree->Root->leftchild; node!=NULL; node=node->leftchild)
-                                fpmax_inst->list->FS[fpmax_inst->list->top++] = node->itemname;
-                        fpmax_inst->list->top = listlen;
-                              /*************************/
+			Fnode* node;
+			for(node=fptree->Root->leftchild; node!=NULL; node=node->leftchild)
+				fpmax_inst->list->FS[fpmax_inst->list->top++] = node->itemname;
+			fpmax_inst->list->top = listlen;
 			fptree->generate_all(new_item_no, fout);
 			fpmax_inst->list->top--;
-		}else{             //not single path
-			/*i = */fptree->FP_growth(fout);
+		}else{
+			fptree->FP_growth(fout);
 			fpmax_inst->list->top = listlen-1;
 		}
 		fpmax_inst->fp_buf->freebuf(MR, MC, MB);
@@ -1020,19 +988,18 @@ int FI_tree::FP_growth(FSout* fout)
 
 int FI_tree::FPmax(FSout* fout)
 {
-static int ms=9;		//power2[i] is the smallest block size for memory  2**9 = 512
+static int ms=9;
 
-int i, sequence, /*current,*/ new_item_no, listlen;
-	int MC=0;			//markcount for memory
-	unsigned int MR=0;	//markrest for memory
-	char* MB;			//markbuf for memory
+int i, sequence, new_item_no, listlen;
+	int MC=0;
+	unsigned int MR=0;
+	char* MB;
 
 	Fnode* Current;
 
 	for(sequence=itemno-1; sequence>=0; sequence--)
 	{
 		Current=head[sequence];
-		//current=head[sequence]->itemname;
 		fpmax_inst->list->FS[fpmax_inst->list->top++]=head[sequence]->itemname;
 		listlen = fpmax_inst->list->top;
 
@@ -1043,19 +1010,19 @@ int i, sequence, /*current,*/ new_item_no, listlen;
 		}
 
 		if(array && sequence>SUDDEN+1)
-			new_item_no=conditional_pattern_base(Current->itemname);  //new_item_no is the number of elements in new header table.
+			new_item_no=conditional_pattern_base(Current->itemname);
 		else if(sequence !=0)
-			new_item_no=conditional_pattern_base(Current);  //new_item_no is the number of elements in new header table.
+			new_item_no=conditional_pattern_base(Current);
 		else
 			new_item_no = 0;
-		
 
-		if(LMaxsets->is_subset())            
+
+		if(LMaxsets->is_subset())
 		{
 			for(int j=listlen; j < fpmax_inst->list->top; j++)fpmax_inst->supp[order[fpmax_inst->list->FS[j]]] = 0;
 
-			fpmax_inst->list->top=listlen-1;			
-			if(new_item_no == sequence)return new_item_no;  
+			fpmax_inst->list->top=listlen-1;
+			if(new_item_no == sequence)return new_item_no;
 			continue;
 		}
 		if(new_item_no==0 || new_item_no == 1)
@@ -1085,7 +1052,7 @@ int i, sequence, /*current,*/ new_item_no, listlen;
 		fptree->scan1_DB(this);
 		fptree->scan2_DB(this, Current);
 
-		fpmax_inst->list->top=listlen;							
+		fpmax_inst->list->top=listlen;
 		if(fptree->Single_path())
 		{
 			if(fout)
@@ -1103,7 +1070,7 @@ int i, sequence, /*current,*/ new_item_no, listlen;
 				fpmax_inst->fp_buf->freebuf(MR, MC, MB);
 				return new_item_no;
 			}
-		}else{             //not single path
+		}else{
 			memory* Max_buf;
 			Max_buf=allocate_buf(sequence, LMaxsets->posi, ms);
 
@@ -1112,7 +1079,7 @@ int i, sequence, /*current,*/ new_item_no, listlen;
 			fptree->set_max_tree(new_LMFI);
 			fpmax_inst->mfitrees[LMaxsets->posi+2] = new_LMFI;
 			i=fptree->FPmax(fout);
-				
+
 			fpmax_inst->list->top = new_LMFI->posi;
 			if(Max_buf->half())ms++;
 			delete Max_buf;
@@ -1125,40 +1092,39 @@ int i, sequence, /*current,*/ new_item_no, listlen;
 		}
 		fpmax_inst->fp_buf->freebuf(MR, MC, MB);
 	}
-	return 0;   
+	return 0;
 }
 
 int FI_tree::FPclose(FSout* fout)
 {
-	static int ms=9;		//power2[i] is the smallest block size for memory  2**9 = 512
+	static int ms=9;
 
-	int /*i,*/ sequence, /*current,*/ new_item_no, listlen;
-	int MC=0;			//markcount for memory
-	unsigned int MR=0;	//markrest for memory
-	char* MB;			//markbuf for memory
+	int sequence, new_item_no, listlen;
+	int MC=0;
+	unsigned int MR=0;
+	char* MB;
 
 	Fnode* Current;
 
 	for(sequence=itemno-1; sequence>=0; sequence--)
 	{
 		Current=head[sequence];
-		//current=head[sequence]->itemname;
 		fpmax_inst->list->FS[fpmax_inst->list->top++]=head[sequence]->itemname;
 		fpmax_inst->list->counts[fpmax_inst->list->top-1] = this->head[sequence]->count;
 		listlen = fpmax_inst->list->top;
 
 		if(LClose->is_subset(this->head[sequence]->count))
-		{	
+		{
 			fpmax_inst->list->top=listlen-1;
 			continue;
 		}
 		if(array && sequence>SUDDEN+1)
-			new_item_no=conditional_pattern_base(Current->itemname, 1);  //new_item_no is the number of elements in new header table.
+			new_item_no=conditional_pattern_base(Current->itemname, 1);
 		else if(sequence !=0)
-			new_item_no=conditional_pattern_base(Current, 1);  //new_item_no is the number of elements in new header table.
+			new_item_no=conditional_pattern_base(Current, 1);
 		else
 			new_item_no = 0;
-		
+
 		if(new_item_no==0 || new_item_no == 1)
 		{
 			if(new_item_no==0)
@@ -1170,34 +1136,13 @@ int FI_tree::FPclose(FSout* fout)
 				update_cfi_trees(LClose->posi+1, this->head[sequence]->count);
 			}else{
 				fpmax_inst->list->top=listlen;
-//Bug! Dec. 5
-/*				if(LClose->generate_close(1, this->head[sequence]->count, fout))
-				{	
-					fpmax_inst->supp[order[fpmax_inst->list->FS[listlen]]] = 0;
-					fpmax_inst->list->top=listlen-1;
-					return new_item_no;	
-				}else
-					fpmax_inst->supp[order[fpmax_inst->list->FS[listlen]]] = 0;
-*/				LClose->generate_close(1, this->head[sequence]->count, fout);
+				LClose->generate_close(1, this->head[sequence]->count, fout);
 				fpmax_inst->supp[order[fpmax_inst->list->FS[listlen]]] = 0;
 			}
 			fpmax_inst->list->top=listlen-1;
 			continue;
 		}
-/*		int j;
-		for(j=listlen; j<new_item_no+listlen && fpmax_inst->list->counts[listlen-1]!=fpmax_inst->list->counts[j]; j++);
-		if(j==new_item_no+listlen)
-		{
-			fpmax_inst->ITlen[listlen-1]++;
-			if(fout)
-				fout->printSet(listlen, fpmax_inst->list->FS, this->head[sequence]->count);
-			
-			LClose->insert(fpmax_inst->list->FS, LClose->posi+1, listlen, this->head[sequence]->count);
-			fpmax_inst->list->top = listlen;
-			update_cfi_trees(LClose->posi+1, this->head[sequence]->count);
-			fpmax_inst->list->top += new_item_no;
-		}
-*/
+
 		FI_tree *fptree;
 		MB=fpmax_inst->fp_buf->bufmark(&MR, &MC);
 
@@ -1207,10 +1152,10 @@ int FI_tree::FPclose(FSout* fout)
 		fptree->scan1_DB(this);
 		fptree->scan2_DB(this, Current);
 
-		fpmax_inst->list->top=listlen;							
+		fpmax_inst->list->top=listlen;
 		if(fptree->Single_path(1))
 		{
-			fpmax_inst->list->top=listlen;							
+			fpmax_inst->list->top=listlen;
 			if(LClose->generate_close(new_item_no, this->head[sequence]->count, fout))
 			{
 				if(new_item_no == sequence)
@@ -1219,24 +1164,21 @@ int FI_tree::FPclose(FSout* fout)
 					fpmax_inst->list->top = listlen-1;
 					return new_item_no;
 				}
-			}					
+			}
 			fpmax_inst->list->top = listlen-1;
-		}else{             //not single path
-                               /* patch   Oct. 9, 2003 */
-                        int j;
-                        for(j=listlen; j<new_item_no+listlen && fpmax_inst->list->counts[listlen-1]!=fpmax_inst->list->counts[j]; j++);
-                        if(j==new_item_no+listlen)
-                        {
-                                fpmax_inst->ITlen[listlen-1]++;
-                                if(fout)
-                                        fout->printSet(listlen, fpmax_inst->list->FS, this->head[sequence]->count);
+		}else{
+			int j;
+			for(j=listlen; j<new_item_no+listlen && fpmax_inst->list->counts[listlen-1]!=fpmax_inst->list->counts[j]; j++);
+			if(j==new_item_no+listlen)
+			{
+				fpmax_inst->ITlen[listlen-1]++;
+				if(fout)
+					fout->printSet(listlen, fpmax_inst->list->FS, this->head[sequence]->count);
 
-                                LClose->insert(fpmax_inst->list->FS, LClose->posi+1, listlen, this->head[sequence]->count);
-                                fpmax_inst->list->top = listlen;
-                                update_cfi_trees(LClose->posi+1, this->head[sequence]->count);
-//                              fpmax_inst->list->top += new_item_no;
-                        }
-                              /***************************/
+				LClose->insert(fpmax_inst->list->FS, LClose->posi+1, listlen, this->head[sequence]->count);
+				fpmax_inst->list->top = listlen;
+				update_cfi_trees(LClose->posi+1, this->head[sequence]->count);
+			}
 			memory* Close_buf;
 			Close_buf=allocate_buf(sequence, LClose->posi, ms);
 
@@ -1244,8 +1186,8 @@ int FI_tree::FPclose(FSout* fout)
 			new_LClose->init(Close_buf, fptree, LClose, LClose->head[sequence], fpmax_inst->list->top-1);
 			fptree->set_close_tree(new_LClose);
 			fpmax_inst->cfitrees[LClose->posi+2] = new_LClose;
-			/*i=*/fptree->FPclose(fout);
-			
+			fptree->FPclose(fout);
+
 			fpmax_inst->list->top = new_LClose->posi;
 			if(Close_buf->half())ms++;
 			delete Close_buf;
@@ -1253,6 +1195,5 @@ int FI_tree::FPclose(FSout* fout)
 		}
 		fpmax_inst->fp_buf->freebuf(MR, MC, MB);
 	}
-	return 0;   
+	return 0;
 }
-

@@ -1,5 +1,5 @@
 /*
-   Author:  Jianfei Zhu  
+   Author:  Jianfei Zhu
             Concordia University
    Date:    Sep. 9, 2004
 
@@ -32,11 +32,6 @@ THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-/* This is an implementation of FP-growth* / FPmax* /FPclose algorithm.
- *
- * last updated Sep. 09, 2004
- *
- */
 #include "fpmax.h"
 
 #include <stdio.h>
@@ -64,7 +59,6 @@ void fpmax(char const * in, char const * out, unsigned int minsup)
 
 void fpmax(char const * in, char const * out, unsigned int minsup, unsigned int nlargest)
 {
-	// Reuse in-memory path to support limiting the number of returned itemsets (nlargest)
 	Dataset dataset;
 	Data reader(in);
 	if(!reader.isOpen()) {
@@ -113,7 +107,7 @@ FISet* fpmax(Dataset* dataset, unsigned int minsup, unsigned int nlargest)
 	fpmax_inst = new FPmax(dataset, minsup, nlargest);
 	FISet* frequentItemsets = fpmax_inst->run();
 	delete fpmax_inst;
-	
+
 	return frequentItemsets;
 }
 
@@ -151,20 +145,18 @@ void FPmax::printLen()
 	for(i=ITEM_NO-1; i>=0&&ITlen[i]==0; i--);
         for(j=0; j<=i; j++)sum+=ITlen[j];
 	printf("%d\n", sum);
-	for(j=0; j<=i; j++) 
+	for(j=0; j<=i; j++)
 		printf("%d\n", ITlen[j]);
 }
 
 FISet* FPmax::run()
 {
 	THRESHOLD = minsup;
-	
+
 	int i;
 	FI_tree* fptree;
-	
+
 	fp_buf=new memory(1000, 524288L, 1048576L, 2);
-//	fp_buf=new memory(60, 4194304L, 8388608L, 2);
-//	fp_buf=new memory(2000, 262144L, 524288L, 2);
 	fptree = (FI_tree*)fp_buf->newbuf(1, sizeof(FI_tree));
 	fptree->init(-1, 0);
 	fptree -> scan1_DB(fdat);
@@ -174,9 +166,9 @@ FISet* FPmax::run()
 	prefix = new int[fptree->itemno];
 
 #ifdef CFI
-		list=new ::stack(fptree->itemno, true); 
+		list=new ::stack(fptree->itemno, true);
 #else
-		list=new ::stack(fptree->itemno); 
+		list=new ::stack(fptree->itemno);
 #endif
 
 	assert(list!=NULL && bran!=NULL && compact!=NULL && ITlen!=NULL && prefix!=NULL);
@@ -188,15 +180,7 @@ FISet* FPmax::run()
 	}
 
 	fptree->scan2_DB(fdat);
-	// fdat->close();
-	// if(fptree->itemno==0)return 0;
 
-	// FSout* fout;
-	// if(out)
-	// {
-		// fout = new FSout(/*out*/);
-
-		//print the count of emptyset
 #ifdef FI
 		fout->printSet(0, NULL, TRANSACTION_NO);
 #endif
@@ -204,10 +188,7 @@ FISet* FPmax::run()
 #ifdef CFI
 		if(TRANSACTION_NO != fptree->count[0])
 			fout->printSet(0, NULL, TRANSACTION_NO);
-#endif			
-	// }else
-		// fout = NULL;
-
+#endif
 
 	if(fptree->Single_path())
 	{
@@ -236,7 +217,7 @@ FISet* FPmax::run()
 				fout->printSet(i, list->FS, Count);
 			}
 #endif
-		
+
 #ifdef MFI
 		if (fptree->itemno > 0)
 		{
@@ -244,12 +225,11 @@ FISet* FPmax::run()
 			ITlen[i-1]=1;
 		}
 #endif
-		// printLen();
 		return fout->getFrequentItemsets();
 	}
 
 	current_fi = new bool[fptree->itemno];
-	supp=new int[fptree->itemno];		//for keeping support of items
+	supp=new int[fptree->itemno];
 	assert(supp!=NULL&&current_fi!=NULL);
 
 	for(i = 0; i<fptree->itemno; i++)
@@ -261,7 +241,6 @@ FISet* FPmax::run()
 #ifdef MFI
 	MFI_tree* LMFI;
 		mfitrees = (MFI_tree**)new MFI_tree*[fptree->itemno];
-	//	memory* Max_buf=new memory(40, 1048576L, 5242880, 2);
 	        memory* Max_buf=new memory(250, 262144L, 524288L, 2);
 		LMFI = (MFI_tree*)Max_buf->newbuf(1, sizeof(MFI_tree));
 		LMFI->init(Max_buf, fptree, NULL, NULL, -1);
@@ -276,7 +255,6 @@ FISet* FPmax::run()
 #ifdef CFI
 	CFI_tree* LClose;
 		cfitrees = (CFI_tree**)new CFI_tree*[fptree->itemno];
-//		memory* Close_buf=new memory(40, 1048576L, 5242880, 2);
 	        memory* Close_buf=new memory(250, 262144L, 524288L, 2);
 		LClose = (CFI_tree*)Close_buf->newbuf(1, sizeof(CFI_tree));
 		LClose->init(Close_buf, fptree, NULL, NULL, -1);
@@ -291,20 +269,5 @@ FISet* FPmax::run()
 		fptree->FP_growth(fout);
 #endif
 
-    // printLen();
-	// if(fout)
-		// fout->close();
-
-	// delete fp_buf;
-	// delete list;
-	// delete []current_fi;
-	// delete []supp;
-	// delete []ITlen;
-	// delete []bran;
-	// delete []compact;
-	// delete []prefix;
-	// delete []order_item;
-	// delete []item_order;
-							
 	return fout->getFrequentItemsets();
 }

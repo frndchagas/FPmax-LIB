@@ -1,8 +1,3 @@
-/*----------------------------------
-File     : data.cpp
-Contents : data set management
-----------------------------------*/
-
 #include "data.h"
 #include "common.h"
 
@@ -43,10 +38,10 @@ int Data::isOpen()
 }
 
 Transaction *Data::getNextTransaction()
-{	
+{
 	Transaction *Trans = new Transaction;
 	Trans->length = 0;
-	
+
 	if (dataset)
 	{
 		if (nextTransaction == dataset->end())
@@ -55,7 +50,7 @@ Transaction *Data::getNextTransaction()
 			delete Trans;
 			return 0;
 		}
-		
+
 		Trans->DoubleTrans((nextTransaction->size() + 1) / 2);
 		for (std::set<int>::iterator it=nextTransaction->begin(); it!=nextTransaction->end(); ++it)
 		{
@@ -63,12 +58,11 @@ Transaction *Data::getNextTransaction()
 			Trans->length++;
 		}
 		++nextTransaction;
-		
+
 		return Trans;
 	}
 
-  // read list of items
-#ifndef BINARY	  
+#ifndef BINARY
 	char c;
 	int item, pos;
 	do {
@@ -90,14 +84,11 @@ Transaction *Data::getNextTransaction()
 			Trans->length++;
 		}
 	}while(c != '\n' && !feof(in));
-	// if end of file is reached, rewind to beginning for next pass
 	if(feof(in)){
 		rewind(in);
 		delete Trans;
 		return 0;
 	}
-	// Note, also last transaction must end with newline, 
-	// else, it will be ignored
 #else
 	int i, nitem, *buffer=new int;
 	fread((char*)buffer, sizeof(int), 1, in);
@@ -121,6 +112,6 @@ Transaction *Data::getNextTransaction()
 		Trans->length++;
 	}
 #endif
-  
+
 	return Trans;
 }

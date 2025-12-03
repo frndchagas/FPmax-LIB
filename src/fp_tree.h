@@ -1,5 +1,5 @@
 /*
-   Author:  Jianfei Zhu  
+   Author:  Jianfei Zhu
             Concordia University
    Date:    Sep. 26, 2003
 
@@ -42,12 +42,12 @@ THE POSSIBILITY OF SUCH DAMAGE.
 #include "fsout.h"
 
 #define SORTHRESH 9
-  
+
 class FP_tree {
 public:
-	int itemno;		//Header_table
-	int *order;		//Header_table
-	int *table;		//orders[table[i]]=i; table[orders[i]]=i;
+	int itemno;
+	int *order;
+	int *table;
 
 public:
 	~FP_tree(){};
@@ -56,18 +56,18 @@ public:
 class FI_tree : public FP_tree{
 public:
 	Fnode* Root;
-	Fnode** head;	//Header_table
+	Fnode** head;
 
-	int** array;   //the length of array is itemno-1; for each array[i], array[i][j] keeps the support of ij.
-	int* count;		//Header_table
+	int** array;
+	int* count;
 	double level_25;
 	MFI_tree* LMaxsets;
 	CFI_tree* LClose;
 
 private:
 	void insert(int* compact, int counts, int current);
-	void scan1_DB(FI_tree*);			//build header_table
-	void scan2_DB(FI_tree*, Fnode*);	//construct fp-tree
+	void scan1_DB(FI_tree*);
+	void scan2_DB(FI_tree*, Fnode*);
 	int conditional_pattern_base(int, bool=false)const;
 	int conditional_pattern_base(Fnode*, bool=false)const;
 	memory* allocate_buf(int sequence, int iteration, int ms);
@@ -79,12 +79,12 @@ public:
 	void init(int Itemno, int new_item_no);
 	void set_max_tree(MFI_tree* lmfisets){LMaxsets = lmfisets;};
 	void set_close_tree(CFI_tree* lclose){LClose = lclose;};
-	~FI_tree(){/*delete root;	delete []order;	delete []table;*/};
+	~FI_tree(){};
 	void free();
 
-	void scan1_DB(Data*);		//find the count of all nodes from origional DB
-	void scan2_DB(Data*);		//construct the first fp-tree from  origional DB
-	bool Single_path(bool=false)const;   //Is it a single path?
+	void scan1_DB(Data*);
+	void scan2_DB(Data*);
+	bool Single_path(bool=false)const;
 	void generate_all(int, FSout*)const;
 
 	int FP_growth(FSout* fout);
@@ -98,15 +98,15 @@ public:
 	Mnode **head;
 
 	int MFSNo;
-	int posi;                    //The position in list
+	int posi;
 	memory* Max_buf;
 public:
 	void init(memory*, FI_tree*, MFI_tree*, Mnode*, int);
-	~MFI_tree();   
+	~MFI_tree();
 
 	bool is_subset();
 	void insert(bool* origin, int);
-	void insert(int*, int, int);  //compact info
+	void insert(int*, int, int);
 };
 
 class CFI_tree : public FP_tree {
@@ -116,14 +116,14 @@ public:
 
 	memory* Close_buf;
 	int CloseNo;
-	int posi;                    //The position in list
+	int posi;
 public:
 	void init(memory*, FI_tree*, CFI_tree*, Cnode*, int);
-	~CFI_tree();   
+	~CFI_tree();
 
 	bool is_subset(int Count)const;
 	void insert(bool*, int, int);
-	void insert(int*, int, int, int);  //compact info
+	void insert(int*, int, int, int);
 	bool generate_close(int, int, FSout*);
 	void order_FS(int*, int, int);
 };
@@ -141,4 +141,3 @@ public:
 };
 
 #endif
-

@@ -28,23 +28,20 @@ int FSout::isOpen()
 
 void FSout::printSet(int length, int *iset, int support)
 {
-//#ifdef shown 
   if (out)
 	  fprintf(out, "%d;%d;",length,support);
   FrequentItemset fi(support);
-  for(int i=0; i<length; i++) 
+  for(int i=0; i<length; i++)
   {
 	if (out)
 		fprintf(out, "%d ", fpmax_inst->order_item[iset[i]]);
 	else if (frequentItemsets)
 		fi.insert(fpmax_inst->order_item[iset[i]]);
-//	printf("%d ", order_item[iset[i]]);
   }
   if (out)
 	  fprintf(out,"\n");
   else if (frequentItemsets)
   {
-	  // Poda: se já temos nlargest itens e este é menor que o último, descarta
 	  if (nlargest && frequentItemsets->size() >= nlargest) {
 		  auto worst = frequentItemsets->rbegin();
 		  if (fi.size() <= worst->size()) {
@@ -58,17 +55,12 @@ void FSout::printSet(int length, int *iset, int support)
 		  frequentItemsets->erase(--frequentItemsets->end());
 	  }
   }
-  // fprintf(out, "(%d)\n", support);
-//  printf("(%d)\n", support);
-//#endif
 }
 
-void FSout::printset(int length, int *iset)	// Not used in FPmax*
+void FSout::printset(int length, int *iset)
 {
-//#ifdef shown 
-  for(int i=0; i<length; i++) 
+  for(int i=0; i<length; i++)
     fprintf(out, "%d ", fpmax_inst->order_item[iset[i]]);
-//#endif
 }
 
 void FSout::close()
@@ -81,4 +73,3 @@ FISet* FSout::getFrequentItemsets()
 {
 	return frequentItemsets;
 }
-

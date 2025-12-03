@@ -1,5 +1,5 @@
 /*
-   Author:  Jianfei Zhu  
+   Author:  Jianfei Zhu
             Concordia University
    Date:    Sep. 26, 2003
 
@@ -35,7 +35,6 @@ THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef _FP_NODE_CLASS
 #define _FP_NODE_CLASS
 
-//class FP_tree;
 class FI_tree;
 class MFI_tree;
 class CFI_tree;
@@ -45,8 +44,6 @@ public:
 	int itemname;
 
 public:
-//	FPnode(FPnode* par, int itemname, int count);
-//	~Fnode();
 };
 
 class Fnode : public FPnode{
@@ -63,7 +60,7 @@ public:
 
 	void init(Fnode*, int, int);
     Fnode* append(FI_tree*, Fnode*, int, int);
-};   
+};
 
 class Mnode : public FPnode{
 public:
@@ -71,11 +68,11 @@ public:
 	Mnode* leftchild;
 	Mnode* rightsibling;
 	Mnode* next;
-	int level;      //level in MFI-tree
+	int level;
 
 public:
 	~Mnode();
-	
+
 	void init(Mnode*, int, int);
 	Mnode* append(MFI_tree*, Mnode*, int, int);
 };
@@ -86,7 +83,7 @@ public:
 	Cnode* leftchild;
 	Cnode* rightsibling;
 	Cnode* next;
-	int level;      //level in MFI-tree
+	int level;
 	int count;
 
 public:
@@ -96,4 +93,3 @@ public:
 	Cnode* append(CFI_tree*, Cnode*, int, int, int);
 };
 #endif
-
